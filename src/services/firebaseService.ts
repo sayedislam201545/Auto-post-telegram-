@@ -23,7 +23,7 @@ export const firebaseService = {
         // Update last login
         await update(userRef, {
           lastLogin: serverTimestamp(),
-          firstName: tgUser.first_name,
+          firstName: tgUser.first_name || 'Unknown',
           lastName: tgUser.last_name || null,
           username: tgUser.username || null,
           photoUrl: tgUser.photo_url || null,

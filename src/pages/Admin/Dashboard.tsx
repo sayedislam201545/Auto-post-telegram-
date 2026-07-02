@@ -3,10 +3,10 @@ import { motion } from 'motion/react';
 import { StatisticCard } from '../../components/ui/StatisticCard';
 import { Users, Send, FileText, CheckCircle, XCircle, Activity, Globe } from 'lucide-react';
 import { dataService } from '../../services/dataService';
-import { Post, Channel, TelegramUser } from '../../types';
+import { Post, Channel, AppUser } from '../../types';
 
 export const AdminDashboard: React.FC = () => {
-  const [users, setUsers] = useState<TelegramUser[]>([]);
+  const [users, setUsers] = useState<AppUser[]>([]);
   const [posts, setPosts] = useState<Post[]>([]);
   const [channels, setChannels] = useState<Channel[]>([]);
   const [loading, setLoading] = useState(true);
@@ -82,13 +82,13 @@ export const AdminDashboard: React.FC = () => {
           ) : (
             <div className="space-y-3">
               {users.slice(0, 5).map(u => (
-                <div key={u.id} className="flex items-center gap-3 bg-white/5 p-3 rounded-xl border border-white/5">
+                <div key={u.telegramId} className="flex items-center gap-3 bg-white/5 p-3 rounded-xl border border-white/5">
                   <div className="w-8 h-8 rounded-full bg-rose-500/10 text-rose-500 flex items-center justify-center font-bold">
-                    {u.first_name.charAt(0)}
+                    {(u.firstName || (u as any).first_name || '?').charAt(0)}
                   </div>
                   <div>
-                    <p className="text-sm font-semibold text-slate-200">{u.first_name} {u.last_name}</p>
-                    <p className="text-xs text-slate-500">ID: {u.id}</p>
+                    <p className="text-sm font-semibold text-slate-200">{(u.firstName || (u as any).first_name || 'Unknown')} {(u.lastName || (u as any).last_name || '')}</p>
+                    <p className="text-xs text-slate-500">ID: {u.telegramId || (u as any).id}</p>
                   </div>
                 </div>
               ))}

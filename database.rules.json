@@ -12,19 +12,23 @@
     },
     "posts": {
       ".read": "true",
-      ".write": "true"
+      ".write": "true",
+      ".indexOn": ["userId", "status"]
     },
     "channels": {
       ".read": "true",
-      ".write": "true"
+      ".write": "true",
+      ".indexOn": ["userId", "chatId"]
     },
     "postHistory": {
       ".read": "true",
-      ".write": "true"
+      ".write": "true",
+      ".indexOn": ["userId"]
     },
     "channelHistory": {
       ".read": "true",
-      ".write": "true"
+      ".write": "true",
+      ".indexOn": ["userId"]
     },
     "system": {
       ".read": "true",
