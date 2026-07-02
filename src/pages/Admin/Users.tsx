@@ -1,13 +1,17 @@
 import React, { useEffect, useState } from 'react';
 import { motion } from 'motion/react';
 import { dataService } from '../../services/dataService';
-import { TelegramUser } from '../../types';
-import { Search, Shield, Ban, CheckCircle, MoreVertical } from 'lucide-react';
+import { AppUser } from '../../types';
+import { Search, Shield, Ban, CheckCircle, ShieldAlert } from 'lucide-react';
 import { Input } from '../../components/ui/Input';
 import { Skeleton } from '../../components/ui/Loader';
+import { useToast } from '../../contexts/ToastContext';
+import { useAuth } from '../../contexts/AuthContext';
 
 export const AdminUsers: React.FC = () => {
-  const [users, setUsers] = useState<TelegramUser[]>([]);
+  const { success, error } = useToast();
+  const { user: currentUser } = useAuth();
+  const [users, setUsers] = useState<AppUser[]>([]);
   const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState('');
 
@@ -26,10 +30,26 @@ export const AdminUsers: React.FC = () => {
     fetchUsers();
   }, []);
 
+  const handleToggleAdmin = async (user: AppUser) => {
+    if (user.telegramId === 8016259396) {
+      error("Cannot modify super admin status");
+      return;
+    }
+    
+    const newStatus = !user.isAdmin;
+    try {
+      await dataService.setAdminStatus(user.telegramId, newStatus);
+      setUsers(users.map(u => u.telegramId === user.telegramId ? { ...u, isAdmin: newStatus } : u));
+      success(`${user.firstName} is ${newStatus ? 'now an admin' : 'no longer an admin'}`);
+    } catch (err: any) {
+      error(err.message || 'Failed to update admin status');
+    }
+  };
+
   const filtered = users.filter(u => 
-    (u.first_name + ' ' + (u.last_name || '')).toLowerCase().includes(search.toLowerCase()) ||
+    ((u.firstName || (u as any).first_name || '') + ' ' + (u.lastName || (u as any).last_name || '')).toLowerCase().includes(search.toLowerCase()) ||
     (u.username || '').toLowerCase().includes(search.toLowerCase()) ||
-    u.id.toString().includes(search)
+    u.telegramId.toString().includes(search)
   );
 
   return (
@@ -59,7 +79,7 @@ export const AdminUsers: React.FC = () => {
               <tr>
                 <th className="px-6 py-4">User</th>
                 <th className="px-6 py-4">ID</th>
-                <th className="px-6 py-4">Status</th>
+                <th className="px-6 py-4">Role</th>
                 <th className="px-6 py-4 text-right">Actions</th>
               </tr>
             </thead>
@@ -79,28 +99,48 @@ export const AdminUsers: React.FC = () => {
                 </tr>
               ) : (
                 filtered.map(user => (
-                  <tr key={user.id} className="hover:bg-white/5 transition-colors">
+                  <tr key={user.telegramId} className="hover:bg-white/5 transition-colors">
                     <td className="px-6 py-4">
                       <div className="flex items-center gap-3">
                         <div className="w-10 h-10 rounded-full bg-gradient-to-br from-tg-blue to-purple-500 flex items-center justify-center font-bold text-white shadow-lg">
-                          {user.first_name.charAt(0)}
+                          {(user.firstName || (user as any).first_name || '?').charAt(0)}
                         </div>
                         <div>
-                          <p className="font-semibold text-slate-200">{user.first_name} {user.last_name}</p>
+                          <p className="font-semibold text-slate-200">{(user.firstName || (user as any).first_name || 'Unknown')} {user.lastName || (user as any).last_name}</p>
                           {user.username && <p className="text-xs text-tg-blue">@{user.username}</p>}
                         </div>
                       </div>
                     </td>
-                    <td className="px-6 py-4 font-mono text-slate-400">{user.id}</td>
+                    <td className="px-6 py-4 font-mono text-slate-400">{user.telegramId}</td>
                     <td className="px-6 py-4">
-                      <div className="flex items-center gap-1.5 text-emerald-400 bg-emerald-400/10 w-fit px-2.5 py-1 rounded-md text-xs font-medium">
-                        <CheckCircle size={14} /> Active
-                      </div>
+                      {user.isAdmin ? (
+                        <div className="flex items-center gap-1.5 text-amber-400 bg-amber-400/10 w-fit px-2.5 py-1 rounded-md text-xs font-medium border border-amber-400/20">
+                          <Shield size={14} /> Admin
+                        </div>
+                      ) : (
+                        <div className="flex items-center gap-1.5 text-slate-400 bg-white/5 w-fit px-2.5 py-1 rounded-md text-xs font-medium">
+                          <CheckCircle size={14} /> User
+                        </div>
+                      )}
                     </td>
                     <td className="px-6 py-4 text-right">
-                      <button className="w-8 h-8 rounded-xl bg-white/5 hover:bg-white/10 flex items-center justify-center ml-auto text-slate-400 transition-colors">
-                        <MoreVertical size={16} />
-                      </button>
+                      {currentUser?.telegramId !== user.telegramId && (
+                        <button 
+                          onClick={() => handleToggleAdmin(user)}
+                          title={user.isAdmin ? "Remove Admin" : "Make Admin"}
+                          className={`px-3 py-1.5 rounded-xl text-xs font-medium transition-colors ml-auto flex items-center gap-2 ${
+                            user.isAdmin 
+                              ? 'bg-rose-500/10 text-rose-400 hover:bg-rose-500/20 border border-rose-500/20' 
+                              : 'bg-emerald-500/10 text-emerald-400 hover:bg-emerald-500/20 border border-emerald-500/20'
+                          }`}
+                        >
+                          {user.isAdmin ? (
+                            <><Ban size={14} /> Revoke</>
+                          ) : (
+                            <><ShieldAlert size={14} /> Grant Admin</>
+                          )}
+                        </button>
+                      )}
                     </td>
                   </tr>
                 ))

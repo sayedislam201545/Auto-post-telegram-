@@ -1,6 +1,6 @@
 import { database } from '../firebase/config';
 import { ref, push, get, set, remove, update, serverTimestamp, query, orderByChild, equalTo, onValue, off, DataSnapshot } from 'firebase/database';
-import type { Post, Channel, PostHistory, ChannelHistory, TelegramUser } from '../types';
+import type { Post, Channel, PostHistory, ChannelHistory, TelegramUser, AppUser } from '../types';
 
 export const dataService = {
   // Posts
@@ -250,14 +250,30 @@ export const dataService = {
   },
 
   // Admin Methods (Require Admin Role in RTDB Rules)
-  async getAllUsers(): Promise<TelegramUser[]> {
+  async setAdminStatus(userId: number, isAdmin: boolean): Promise<void> {
+    if (!database) return;
+    try {
+      if (isAdmin) {
+        await set(ref(database, `admins/${userId}`), true);
+      } else {
+        await remove(ref(database, `admins/${userId}`));
+      }
+      // Update user profile as well
+      await update(ref(database, `users/${userId}`), { isAdmin });
+    } catch (e) {
+      console.warn("setAdminStatus error:", e);
+      throw e;
+    }
+  },
+
+  async getAllUsers(): Promise<AppUser[]> {
     if (!database) return [];
     try {
       const snapshot = await get(ref(database, 'users'));
       if (!snapshot.exists()) return [];
-      const users: TelegramUser[] = [];
+      const users: AppUser[] = [];
       snapshot.forEach(child => {
-        users.push(child.val().profile);
+        users.push(child.val() as AppUser);
       });
       return users;
     } catch (e) {

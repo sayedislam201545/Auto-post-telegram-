@@ -1,6 +1,34 @@
 {
   "rules": {
-    ".read": "true",
-    ".write": "true"
+    "users": {
+      ".read": "true", 
+      "$uid": {
+        ".write": "true" 
+      }
+    },
+    "admins": {
+      ".read": "true",
+      ".write": "true" 
+    },
+    "posts": {
+      ".read": "true",
+      ".write": "true"
+    },
+    "channels": {
+      ".read": "true",
+      ".write": "true"
+    },
+    "postHistory": {
+      ".read": "true",
+      ".write": "true"
+    },
+    "channelHistory": {
+      ".read": "true",
+      ".write": "true"
+    },
+    "system": {
+      ".read": "true",
+      ".write": "true" 
+    }
   }
 }

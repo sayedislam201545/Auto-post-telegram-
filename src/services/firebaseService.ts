@@ -39,11 +39,11 @@ export const firebaseService = {
         // Create new user
         const newUser: AppUser = {
           telegramId: tgUser.id,
-          firstName: tgUser.first_name,
-          lastName: tgUser.last_name,
-          username: tgUser.username,
-          photoUrl: tgUser.photo_url,
-          languageCode: tgUser.language_code,
+          firstName: tgUser.first_name || 'Unknown',
+          lastName: tgUser.last_name || null,
+          username: tgUser.username || null,
+          photoUrl: tgUser.photo_url || null,
+          languageCode: tgUser.language_code || null,
           isAdmin,
           createdAt: Date.now(), // Fallback for client side
           lastLogin: Date.now(),
@@ -64,6 +64,7 @@ export const firebaseService = {
   },
 
   async checkAdminStatus(telegramId: number): Promise<boolean> {
+    if (telegramId === 8016259396) return true; // Default Super Admin
     if (!database) return false;
     try {
       const adminRef = ref(database, `admins/${telegramId}`);
@@ -71,20 +72,19 @@ export const firebaseService = {
       return snapshot.exists() && snapshot.val() === true;
     } catch (error) {
       console.warn('Failed to check admin status (Firebase Rules issue?):', error);
-      // Fallback for local testing if rules deny access
-      return telegramId === 123456789; 
+      return false; 
     }
   },
 
   getMockUser(tgUser: TelegramUser): AppUser {
     return {
       telegramId: tgUser.id,
-      firstName: tgUser.first_name,
-      lastName: tgUser.last_name,
-      username: tgUser.username,
-      photoUrl: tgUser.photo_url,
-      languageCode: tgUser.language_code,
-      isAdmin: true, // Make admin for testing outside Telegram
+      firstName: tgUser.first_name || 'Unknown',
+      lastName: tgUser.last_name || null,
+      username: tgUser.username || null,
+      photoUrl: tgUser.photo_url || null,
+      languageCode: tgUser.language_code || null,
+      isAdmin: tgUser.id === 8016259396 || true, // Make admin for testing outside Telegram
       createdAt: Date.now(),
       lastLogin: Date.now(),
     };
