@@ -1,0 +1,55 @@
+@import "tailwindcss";
+
+@theme {
+  --color-tg-blue: #24A1DE;
+  --color-tg-blue-hover: #1D86B9;
+  --color-navy-900: #0A0E17;
+  --color-navy-800: #0F172A;
+  --color-navy-700: #1E293B;
+  --color-glass: rgba(255, 255, 255, 0.05);
+  --color-glass-hover: rgba(255, 255, 255, 0.1);
+  --color-glass-border: rgba(255, 255, 255, 0.1);
+  --color-slate-100: #F1F5F9;
+  --color-slate-400: #94A3B8;
+  --color-slate-500: #64748B;
+  --color-slate-800: #1E293B;
+}
+
+@layer utilities {
+  .glass-panel {
+    @apply bg-white/5 backdrop-blur-md border border-white/10 rounded-[18px];
+  }
+}
+
+body {
+  @apply bg-navy-900 text-slate-100 min-h-screen font-sans antialiased overflow-x-hidden relative;
+}
+
+body::before, body::after {
+  content: "";
+  position: absolute;
+  border-radius: 9999px;
+  z-index: -1;
+}
+
+body::before {
+  top: -10%;
+  left: -10%;
+  width: 400px;
+  height: 400px;
+  background-color: rgba(36, 161, 222, 0.1);
+  filter: blur(120px);
+}
+
+body::after {
+  bottom: -10%;
+  right: -10%;
+  width: 500px;
+  height: 500px;
+  background-color: rgba(36, 161, 222, 0.05);
+  filter: blur(150px);
+}
+
+#root {
+  @apply min-h-screen flex flex-col;
+}
